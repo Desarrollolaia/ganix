@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganix - Impresion 3D</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+  <link rel="stylesheet" href="css/styles.css?v=159">
+</head>
+<body>
+
+<header class="nav" id="main-nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <img src="assets/img/logo-icon.png?v=2" class="nav-logo-img" alt="Ganix logo">
+      <span class="nav-logo-name">GANIX</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#"        class="nav-link is-active">Inicio</a>
+      <a href="#catalog" class="nav-link">Catálogo</a>
+      <a href="#contact" class="nav-link">Contáctanos</a>
+    </nav>
+    <button class="nav-credits">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L10 22L20.5 10.5H14L13 2Z"/></svg>
+      créditos +
+    </button>
+    <button class="nav-cart" aria-label="Carrito">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="nav-cart-badge">2</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero" id="hero">
+
+  <!-- fondo solido oscuro detras de todo -->
+  <div class="hero-bg" aria-hidden="true"></div>
+
+  <!-- fondo desierto lado izquierdo -->
+  <div class="hero-bg-left" aria-hidden="true"></div>
+
+  <!-- fondo arena MMA lado derecho -->
+  <div class="hero-bg-right" aria-hidden="true"></div>
+
+  <!-- difuminacion central donde convergen los dos fondos -->
+  <div class="hero-bg-blend" aria-hidden="true"></div>
+
+  <!-- glow ambiental -->
+  <div class="hero-glow-red"    aria-hidden="true"></div>
+  <div class="hero-glow-yellow" aria-hidden="true"></div>
+  <!-- anillos de energia concentricos -->
+  <div class="hero-ring hero-ring-r1" aria-hidden="true"></div>
+  <div class="hero-ring hero-ring-r2" aria-hidden="true"></div>
+  <div class="hero-ring hero-ring-r3" aria-hidden="true"></div>
+  <div class="hero-ring hero-ring-y1" aria-hidden="true"></div>
+  <div class="hero-ring hero-ring-y2" aria-hidden="true"></div>
+  <div class="char-aura char-aura-left" aria-hidden="true"></div>
+  <div class="char-aura char-aura-right" aria-hidden="true"></div>
+  <div class="char-shadow char-shadow-left" aria-hidden="true"></div>
+  <div class="char-shadow char-shadow-right" aria-hidden="true"></div>
+  <img src="assets/img/tobi.png?v=9" class="hero-char hero-char-left char-3d-color" id="char-color-l" alt="" aria-hidden="true">
+  <img src="assets/img/tobi-gray.png?v=17" class="hero-char hero-char-left char-3d-grey" id="char-grey-l" alt="" aria-hidden="true">
+  <img src="assets/img/mcgregor.png?v=5" class="hero-char hero-char-right char-3d-color-r" id="char-color-r" alt="" aria-hidden="true">
+  <img src="assets/img/mcgregor-wire.png?v=5" class="hero-char hero-char-right char-3d-wire-r" id="char-wire-r" alt="" aria-hidden="true">
+  <div class="hero-char-fade" aria-hidden="true"></div>
+  <!-- grid: panel izq | centro texto | panel der -->
+  <div class="hero-grid">
+
+    <!-- PANEL IZQUIERDO -->
+    <div class="panel-wrap panel-wrap-left">
+    <div class="panel panel-left">
+      <div class="panel-damage panel-damage-red"></div>
+      <div class="panel-brackets"></div>
+      <div class="panel-inner-glow"></div>
+      <div class="panel-scanline"></div>
+      <span class="panel-corner panel-corner-tl">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </span>
+      <div class="panel-content">
+        <span class="panel-tag panel-tag-red">PERSONAJES</span>
+        <h3 class="panel-title">
+          Crea<br>personajes<br><em class="c-red">unicos</em>
+        </h3>
+        <div class="panel-rule panel-rule-red"></div>
+        <p class="panel-desc">Figuras detalladas con acabados profesionales listas para coleccionar.</p>
+        <a href="#catalog" class="panel-btn panel-btn-left">
+          Ver mas <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+    </div>
+
+    <div class="hero-center">
+      <p class="hc-eyebrow reveal-text" style="--d:0">IMPRESION 3D DE ALTA CALIDAD</p>
+      <h1 class="hc-h1 reveal-text" style="--d:1">DAMOS FORMA</h1>
+      <h1 class="hc-h1 hc-grad reveal-text" style="--d:2">A TUS IDEAS</h1>
+      <p class="hc-sub reveal-text" style="--d:3">Tecnologia, precision y creatividad<br>para convertir lo que imaginas en realidad.</p>
+    </div>
+
+    <!-- PANEL DERECHO -->
+    <div class="panel-wrap panel-wrap-right">
+    <div class="panel panel-right">
+      <div class="panel-damage panel-damage-yellow"></div>
+      <div class="panel-brackets"></div>
+      <div class="panel-inner-glow"></div>
+      <div class="panel-scanline"></div>
+      <span class="panel-corner panel-corner-tr">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </span>
+      <div class="panel-content panel-content-right">
+        <span class="panel-tag panel-tag-yellow">FUNCIONALES</span>
+        <h3 class="panel-title">
+          Piezas que<br>funcionan<br><em class="c-yellow">contigo</em>
+        </h3>
+        <div class="panel-rule panel-rule-yellow"></div>
+        <p class="panel-desc">Impresiones funcionales, piezas tecnicas, accesorios y mas.</p>
+        <a href="#catalog" class="panel-btn panel-btn-right">
+          Ver mas <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="features-strip">
+  <div class="features-inner">
+    <div class="feat"><svg style="color:#ff4444;flex-shrink:0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg><div><strong>Alta precision</strong><span>Detalles perfectos en cada impresion</span></div></div>
+    <div class="feat"><svg style="color:#a855f7;flex-shrink:0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><div><strong>Materiales premium</strong><span>PLA, PETG, ABS, TPU y mas</span></div></div>
+    <div class="feat"><svg style="color:#ffcc00;flex-shrink:0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><div><strong>Entrega rapida</strong><span>Cumplimos tiempos sin comprometer calidad</span></div></div>
+    <div class="feat"><svg style="color:#3b82f6;flex-shrink:0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div><strong>Calidad garantizada</strong><span>Revisamos cada pieza antes de enviar</span></div></div>
+    <div class="feat"><svg style="color:#22c55e;flex-shrink:0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><strong>Atencion personalizada</strong><span>Te asesoramos en todo tu proyecto</span></div></div>
+  </div>
+</section>
+
+
+<section id="ia-gen" class="ia-gen-section">
+  <div class="ia-gen-inner">
+    <div class="ia-gen-left">
+      <div class="ia-gen-tag">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Impresión 3D a domicilio
+      </div>
+      <h2 class="ia-gen-headline">Creación de<br>modelos 3D<br>hasta la puerta<br>de tu casa</h2>
+      <p class="ia-gen-sub">Describe tu idea y nuestra IA la convierte en un modelo listo para imprimir.</p>
+    </div>
+    <div class="ia-gen-right">
+      <div id="raygun-viewer" class="ia-raygun-viewer"></div>
+      <div class="ia-gen-card">
+        <div class="ia-gen-card-label">Crea tu arma con IA</div>
+        <div class="ia-gen-upload" id="ia-upload-zone">
+          <div class="ia-upload-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12h6m-3-3v6"/></svg>
+          </div>
+          <span class="ia-upload-hint">Click / Arrastra imagen / Pega</span>
+        </div>
+        <textarea class="ia-gen-prompt" placeholder="Describe tu modelo: ej. pistola futurista estilo cyberpunk con detalles dorados..." rows="3"></textarea>
+        <button class="ia-gen-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Generar modelo
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="catalog" class="section-wrap">
+  <div class="section-hdr"><h2 class="gallery-title">Galería</h2></div>
+  <div class="filter-tabs" id="filter-tabs"></div>
+  <div class="catalog-mosaic" id="card-grid"></div>
+</section>
+
+<section id="featured" class="section-wrap" style="text-align:center">
+  <div class="section-hdr"><p class="eyebrow">VIEWER 3D</p><h2>Producto Destacado</h2><p class="section-desc">Arrastra para girar.</p></div>
+  <div class="viewer3d-frame"><div class="viewer3d-canvas" id="viewer3d-canvas"></div></div>
+  <div class="material-swatches" id="material-swatches">
+    <button class="swatch active" data-color="#ff7a18" style="background:#ff7a18"></button>
+    <button class="swatch" data-color="#1d3050" style="background:#1d3050"></button>
+    <button class="swatch" data-color="#2e7d32" style="background:#2e7d32"></button>
+    <button class="swatch" data-color="#c9cdd3" style="background:#c9cdd3"></button>
+    <button class="swatch" data-color="#1a1a1a" style="background:#1a1a1a"></button>
+  </div>
+</section>
+
+<section id="contact" class="social-footer-section">
+  <div class="social-links">
+    <a href="https://www.tiktok.com/@ganix" target="_blank" class="social-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.82a8.18 8.18 0 0 0 4.78 1.52V6.89a4.85 4.85 0 0 1-1.01-.2z"/></svg>
+      TikTok
+    </a>
+    <a href="https://www.instagram.com/ganix" target="_blank" class="social-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      Instagram
+    </a>
+    <a href="https://www.facebook.com/ganix" target="_blank" class="social-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      Facebook
+    </a>
+  </div>
+</section>
+
+<footer class="site-footer"><p>&copy; 2026 Ganix - Impresion 3D</p></footer>
+<script type="module" src="js/main.js?v=7"></script>
+<script>
+// Nav: full bar → floating pill on scroll
+(function(){
+  const nav=document.getElementById('main-nav');
+  function check(){ nav.classList.toggle('scrolled', window.scrollY > 60); }
+  window.addEventListener('scroll',check,{passive:true});
+  check();
+})();
+</script>
+<script>
+(function(){
+  // Pixel-perfect hit detection via offscreen canvas
+  function makeCharHover(colorEl, altEl){
+    if(!colorEl || !altEl) return;
+    const cvs = document.createElement('canvas');
+    const ctx  = cvs.getContext('2d');
+    let ready  = false;
+
+    function init(){
+      cvs.width  = colorEl.naturalWidth;
+      cvs.height = colorEl.naturalHeight;
+      try{ ctx.drawImage(colorEl, 0, 0); ready = true; }catch(e){ ready = false; }
+    }
+    if(colorEl.complete && colorEl.naturalWidth > 0) init();
+    else colorEl.addEventListener('load', init);
+
+    function alphaAt(e){
+      if(!ready) return 255;
+      const r  = colorEl.getBoundingClientRect();
+      const sx = colorEl.naturalWidth  / r.width;
+      const sy = colorEl.naturalHeight / r.height;
+      const x  = Math.round((e.clientX - r.left) * sx);
+      const y  = Math.round((e.clientY - r.top)  * sy);
+      if(x < 0 || y < 0 || x >= cvs.width || y >= cvs.height) return 0;
+      try{ return ctx.getImageData(x, y, 1, 1).data[3]; }catch(e){ return 255; }
+    }
+
+    let active = false;
+
+    function enter(){
+      active = true;
+      colorEl.classList.add('faded','char-hovered');
+      altEl.classList.add('visible','char-hovered');
+    }
+    function leave(){
+      active = false;
+      colorEl.classList.remove('faded','char-hovered');
+      altEl.classList.remove('visible','char-hovered');
+    }
+
+    [colorEl, altEl].forEach(el=>{
+      el.addEventListener('mousemove', e=>{
+        const a = alphaAt(e);
+        if(a > 30 && !active) enter();
+        else if(a <= 30 && active) leave();
+      });
+      el.addEventListener('mouseleave', ()=>{ if(active) leave(); });
+    });
+  }
+
+  makeCharHover(
+    document.getElementById('char-color-l'),
+    document.getElementById('char-grey-l')
+  );
+  makeCharHover(
+    document.getElementById('char-color-r'),
+    document.getElementById('char-wire-r')
+  );
+})();
+</script>
+</body>
+</html>
