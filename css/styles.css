@@ -391,7 +391,7 @@ body{background:#06080b;color:#fff;font-family:var(--fb);overflow-x:hidden}
 /* Grid */
 .gc-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100vw - 5rem - 30px) / 4);gap:10px}
 
-/* Banner card - ocupa 2 cols x 2 rows */
+/* Banner card - ocupa 2 cols x 1 row */
 .gc-card-banner{grid-column:span 2;grid-row:span 1;aspect-ratio:unset;min-height:0;position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(255,255,255,.1)}
 .bn-slides{width:100%;height:100%;position:relative}
 .bn-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:.9rem 1.2rem;gap:.35rem;opacity:0;transition:opacity .6s ease}
@@ -458,14 +458,14 @@ body{background:#06080b;color:#fff;font-family:var(--fb);overflow-x:hidden}
 @media(max-width:680px){.gc-grid{grid-template-columns:repeat(2,1fr)}}
 
 /* ── IA Generator Section ── */
-.ia-gen-section{padding:5rem 2.5rem;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(124,58,237,.12) 0%,transparent 65%)}
+.ia-gen-section{padding:5rem 2.5rem;position:relative;overflow:hidden;background:#04050a}.ia-gen-section::before{content:'';position:absolute;inset:0;background:url('../assets/img/ia-bg.png?v=1') center/cover no-repeat;opacity:.25;z-index:0}.ia-gen-section::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(4,5,10,.82) 0%,rgba(4,5,10,.55) 50%,rgba(4,5,10,.75) 100%);z-index:1}.ia-gen-bottom-fade{position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(4,5,10,1));z-index:2;pointer-events:none}.ia-gen-inner{position:relative;z-index:2}
 .ia-gen-inner{display:flex;align-items:center;gap:4rem;max-width:1200px;margin:0 auto}
 .ia-gen-left{flex:1}
 .ia-gen-tag{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:#a3e635;text-transform:uppercase;margin-bottom:1.2rem}
 .ia-gen-headline{font-family:var(--fh);font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:900;line-height:1.1;color:#fff;margin-bottom:1rem}
 .ia-gen-sub{font-size:.9rem;color:rgba(255,255,255,.5);max-width:380px;line-height:1.6}
-.ia-gen-right{flex:0 0 420px;display:flex;flex-direction:column;gap:1rem}
-.ia-raygun-viewer{width:100%;height:260px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(0,30,20,.8),rgba(4,5,8,.95));border:1px solid rgba(0,255,136,.15)}
+.ia-gen-right{flex:0 0 560px;display:flex;flex-direction:column;gap:1rem}
+.ia-raygun-viewer{width:100%;height:440px;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(0,30,20,.8),rgba(4,5,8,.95));border:1px solid rgba(0,255,136,.15)}
 .ia-gen-card{background:rgba(15,17,25,.85);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;backdrop-filter:blur(12px)}
 .ia-gen-card-label{font-family:var(--fb);font-size:.78rem;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.5);text-transform:uppercase}
 .ia-gen-upload{border:1.5px dashed rgba(255,255,255,.15);border-radius:10px;padding:1.2rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;cursor:pointer;transition:border-color .2s,background .2s}
@@ -483,3 +483,80 @@ body{background:#06080b;color:#fff;font-family:var(--fb);overflow-x:hidden}
 .social-link{display:flex;align-items:center;gap:.5rem;color:rgba(255,255,255,.4);text-decoration:none;font-size:.78rem;letter-spacing:.06em;transition:.2s;padding:.45rem .85rem;border:1px solid rgba(255,255,255,.08);border-radius:999px}
 .social-link:hover{color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.04)}
 .site-footer{padding:1.5rem 2.5rem;text-align:center;font-size:.65rem;color:rgba(255,255,255,.18);border-top:1px solid rgba(255,255,255,.05)}
+
+/* ══════════════════════════════════════
+   MOBILE — 768px
+   ══════════════════════════════════════ */
+@media(max-width:768px){
+
+  /* Nav */
+  .nav-links{display:none}
+  .nav-inner{padding:.7rem 1.2rem;gap:1rem}
+  .nav-logo-name{font-size:.85rem}
+  .nav-credits{font-size:.68rem;padding:.32rem .7rem}
+
+  /* Hero */
+  .hero{height:auto;min-height:100svh;padding-top:64px}
+  .hero-grid{grid-template-columns:1fr;padding:1.5rem 1rem 2rem;gap:1rem;align-items:start}
+  .panel-wrap-left,.panel-wrap-right{display:none}
+  .hero-center{padding:1rem 0 0}
+  .hc-eyebrow{font-size:.6rem}
+  .hc-h1{font-size:clamp(2rem,10vw,3.2rem)}
+  .hc-sub{font-size:.78rem}
+
+  /* Characters — solo mostrar uno en mobile */
+  .hero-char-left{left:0;height:52%;max-width:48%;bottom:0}
+  .hero-char-right{right:0;height:52%;max-width:48%;bottom:0}
+  .char-3d-grey,.char-3d-wire-r{display:none}
+
+  /* Hero glows — reducir */
+  .hero-glow-red,.hero-glow-yellow{filter:blur(32px)}
+  .hero-ring-r1,.hero-ring-r2,.hero-ring-r3{display:none}
+
+  /* Features strip */
+  .features-inner{gap:1.2rem;padding:.9rem 1.2rem;flex-wrap:wrap;justify-content:center}
+  .feat{flex:0 0 calc(50% - .6rem);min-width:0}
+
+  /* IA Gen section */
+  .ia-gen-section{padding:3rem 1.2rem}
+  .ia-gen-inner{flex-direction:column;gap:2rem}
+  .ia-gen-right{flex:unset;width:100%}
+  .ia-raygun-viewer{height:280px}
+  .ia-gen-headline{font-size:clamp(1.8rem,8vw,2.8rem)}
+
+  /* Catalog */
+  .gc-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px}
+  .gc-card-banner{grid-column:span 2;grid-row:span 1}
+  .gc-card-quad{grid-column:span 2;grid-row:span 1;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+  .section-wrap{padding-left:1rem;padding-right:1rem}
+  .section-hdr{padding:2rem 0 1rem}
+
+  /* Social */
+  .social-links{flex-wrap:wrap;gap:.7rem}
+  .social-footer-section{padding:2rem 1.2rem}
+}
+
+/* ══════════════════════════════════════
+   MOBILE SMALL — 480px
+   ══════════════════════════════════════ */
+@media(max-width:480px){
+
+  /* Hero */
+  .hero-char-left{height:42%;max-width:52%;left:-2%}
+  .hero-char-right{height:42%;max-width:52%;right:-2%}
+  .hc-h1{font-size:2rem}
+  .hero-center{text-align:center;padding:0}
+
+  /* Features strip — 1 column */
+  .feat{flex:0 0 100%}
+
+  /* IA Gen */
+  .ia-raygun-viewer{height:220px}
+
+  /* Catalog */
+  .gc-grid{grid-auto-rows:150px}
+  .gc-card-quad{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);grid-row:span 2}
+
+  /* Nav credits — ocultar en muy pequeño */
+  .nav-credits{display:none}
+}

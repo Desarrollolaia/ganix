@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "https://unpkg.com/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js";
 
 // Generates a small canvas texture with horizontal banding to simulate
 // visible 3D-print layer lines on matte plastic parts.
@@ -172,123 +174,183 @@ function buildFunkoNaruto() {
 function buildRayGun() {
   const group = new THREE.Group();
 
-  const redMat   = new THREE.MeshStandardMaterial({ color:0xcc1a1a, roughness:.35, metalness:.6 });
-  const darkMat  = new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:.55, metalness:.3 });
-  const chromeMat= new THREE.MeshStandardMaterial({ color:0xd0d8e0, roughness:.2,  metalness:.9 });
-  const glowMat  = new THREE.MeshStandardMaterial({ color:0x00ff88, emissive:0x00ff88, emissiveIntensity:1.8, roughness:.1 });
-  const glassMat = new THREE.MeshStandardMaterial({ color:0x88eeff, emissive:0x44ccff, emissiveIntensity:1.2, transparent:true, opacity:.75 });
+  const redMat      = new THREE.MeshStandardMaterial({ color:0xcc1010, roughness:.26, metalness:.48 });
+  const darkRedMat  = new THREE.MeshStandardMaterial({ color:0x880808, roughness:.4,  metalness:.4  });
+  const darkMat     = new THREE.MeshStandardMaterial({ color:0x0c0c0c, roughness:.7,  metalness:.22 });
+  const whiteMat    = new THREE.MeshStandardMaterial({ color:0xe0e5ea, roughness:.28, metalness:.52 });
+  const chromeMat   = new THREE.MeshStandardMaterial({ color:0xd8e2ea, roughness:.1,  metalness:.96 });
+  const glowGreenMat = new THREE.MeshStandardMaterial({ color:0x33ff77, emissive:0x22ff66, emissiveIntensity:2.2, roughness:.08 });
+  const glowCyanMat  = new THREE.MeshStandardMaterial({ color:0x99eeff, emissive:0x55ddff, emissiveIntensity:1.6, transparent:true, opacity:.9 });
 
-  // ── Main body: large oblate sphere ──
-  const bodyGeo = new THREE.SphereGeometry(.72, 32, 24);
+  // ══ BODY ══
+  const bodyGeo = new THREE.SphereGeometry(.74, 48, 36);
   const body = new THREE.Mesh(bodyGeo, redMat);
-  body.scale.set(1, .78, .88);
-  body.position.set(0, .05, 0);
+  body.scale.set(1.0, .88, .84);
   body.castShadow = true;
   group.add(body);
 
-  // ── Barrel sleeve (wide front section) ──
-  const sleeveGeo = new THREE.CylinderGeometry(.38, .44, .55, 24);
-  const sleeve = new THREE.Mesh(sleeveGeo, redMat);
-  sleeve.rotation.z = Math.PI/2;
-  sleeve.position.set(.9, .08, 0);
-  sleeve.castShadow = true;
-  group.add(sleeve);
+  // Back face green glow
+  const bkGlow = new THREE.Mesh(new THREE.CircleGeometry(.27, 32), glowGreenMat);
+  bkGlow.position.set(-.738, 0, 0); bkGlow.rotation.y = -Math.PI/2;
+  group.add(bkGlow);
+  const bkRing = new THREE.Mesh(new THREE.TorusGeometry(.27, .024, 10, 44), chromeMat);
+  bkRing.position.set(-.738, 0, 0); bkRing.rotation.y = Math.PI/2;
+  group.add(bkRing);
+  const bkDot = new THREE.Mesh(new THREE.CircleGeometry(.09, 16), darkRedMat);
+  bkDot.position.set(-.74, 0, 0); bkDot.rotation.y = -Math.PI/2;
+  group.add(bkDot);
 
-  // ── Barrel tube ──
-  const barrelGeo = new THREE.CylinderGeometry(.18, .22, .7, 20);
-  const barrel = new THREE.Mesh(barrelGeo, chromeMat);
-  barrel.rotation.z = Math.PI/2;
-  barrel.position.set(1.55, .08, 0);
-  barrel.castShadow = true;
-  group.add(barrel);
+  // ══ FRONT VENT GRILLES (horizontal white slots on front face) ══
+  // Back plate (red)
+  const vpGeo = new THREE.BoxGeometry(.06, .46, .46);
+  const vPlate = new THREE.Mesh(vpGeo, redMat);
+  vPlate.position.set(.72, -.06, 0);
+  group.add(vPlate);
+  // White horizontal slats
+  for (let i = 0; i < 5; i++) {
+    const sy = -.22 + i * .1;
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(.08, .028, .38), whiteMat);
+    slat.position.set(.72, sy, 0);
+    group.add(slat);
+  }
 
-  // ── Barrel muzzle ring ──
-  const muzzleGeo = new THREE.TorusGeometry(.26, .045, 12, 32);
-  const muzzle = new THREE.Mesh(muzzleGeo, chromeMat);
-  muzzle.rotation.y = Math.PI/2;
-  muzzle.position.set(1.9, .08, 0);
-  group.add(muzzle);
+  // ══ CONNECTOR DOME (body→drum) ══
+  const connGeo = new THREE.SphereGeometry(.32, 28, 22);
+  const conn = new THREE.Mesh(connGeo, redMat);
+  conn.scale.set(.95, .82, .82);
+  conn.position.set(.9, -.02, 0);
+  group.add(conn);
 
-  // ── Muzzle glow disc ──
-  const glowDiscGeo = new THREE.CircleGeometry(.18, 24);
-  const glowDisc = new THREE.Mesh(glowDiscGeo, glassMat);
-  glowDisc.rotation.y = Math.PI/2;
-  glowDisc.position.set(1.92, .08, 0);
-  group.add(glowDisc);
+  // ══ RIDGED DRUM ══
+  const drumGeo = new THREE.CylinderGeometry(.25, .28, .62, 26);
+  const drum = new THREE.Mesh(drumGeo, redMat);
+  drum.rotation.z = Math.PI/2;
+  drum.position.set(1.32, -.02, 0);
+  drum.castShadow = true;
+  group.add(drum);
+  // Ridges
+  for (let i = 0; i < 7; i++) {
+    const rx = 1.04 + i * .095;
+    const rg = new THREE.TorusGeometry(.27, .017, 8, 30);
+    const rm = new THREE.Mesh(rg, darkRedMat);
+    rm.rotation.y = Math.PI/2; rm.position.set(rx, -.02, 0);
+    group.add(rm);
+  }
 
-  // ── Back dome ──
-  const domeGeo = new THREE.SphereGeometry(.32, 20, 16, 0, Math.PI*2, 0, Math.PI/2);
-  const dome = new THREE.Mesh(domeGeo, chromeMat);
-  dome.rotation.z = -Math.PI/2;
-  dome.position.set(-.72, .08, 0);
-  group.add(dome);
-
-  // ── Energy chamber window ──
-  const chamberGeo = new THREE.CylinderGeometry(.22, .22, .18, 20);
-  const chamber = new THREE.Mesh(chamberGeo, glassMat);
-  chamber.rotation.z = Math.PI/2;
-  chamber.position.set(.1, .28, .45);
-  group.add(chamber);
-
-  // ── Green alien glow rings on body ──
-  const ringGeo = new THREE.TorusGeometry(.5, .03, 8, 40);
-  [-0.25, 0.15].forEach(x => {
-    const ring = new THREE.Mesh(ringGeo, glowMat);
-    ring.rotation.y = Math.PI/2;
-    ring.position.set(x, .05, 0);
-    group.add(ring);
+  // ══ CYAN GLOWING BARREL CHAMBER ══
+  const cyanGeo = new THREE.CylinderGeometry(.205, .235, .74, 24);
+  const cyan = new THREE.Mesh(cyanGeo, glowCyanMat);
+  cyan.rotation.z = Math.PI/2;
+  cyan.position.set(1.99, -.02, 0);
+  group.add(cyan);
+  // White collar rings around cyan
+  [1.65, 1.82, 1.99, 2.16, 2.34].forEach(x => {
+    const rg = new THREE.TorusGeometry(.24, .033, 10, 32);
+    const rm = new THREE.Mesh(rg, whiteMat);
+    rm.rotation.y = Math.PI/2; rm.position.set(x, -.02, 0);
+    group.add(rm);
   });
 
-  // ── Grip ──
-  const gripGeo = new THREE.BoxGeometry(.22, .55, .18);
+  // ══ NARROW TAPER SECTION ══
+  const tapGeo = new THREE.CylinderGeometry(.145, .21, .36, 20);
+  const tap = new THREE.Mesh(tapGeo, redMat);
+  tap.rotation.z = Math.PI/2;
+  tap.position.set(2.54, -.02, 0);
+  group.add(tap);
+  // Two small rings on taper
+  [2.4, 2.62].forEach(x => {
+    const rg = new THREE.TorusGeometry(.215, .026, 8, 28);
+    const rm = new THREE.Mesh(rg, whiteMat);
+    rm.rotation.y = Math.PI/2; rm.position.set(x, -.02, 0);
+    group.add(rm);
+  });
+
+  // ══ MUZZLE: large disc + white stem + red ball + chrome tip ══
+  // Large disc
+  const mdGeo = new THREE.CylinderGeometry(.235, .235, .058, 32);
+  const md = new THREE.Mesh(mdGeo, redMat);
+  md.rotation.z = Math.PI/2; md.position.set(2.75, -.02, 0);
+  group.add(md);
+  const mdRim = new THREE.Mesh(new THREE.TorusGeometry(.235, .026, 8, 32), whiteMat);
+  mdRim.rotation.y = Math.PI/2; mdRim.position.set(2.75, -.02, 0);
+  group.add(mdRim);
+  // Stem
+  const stGeo = new THREE.CylinderGeometry(.058, .058, .22, 12);
+  const st = new THREE.Mesh(stGeo, whiteMat);
+  st.rotation.z = Math.PI/2; st.position.set(2.88, -.02, 0);
+  group.add(st);
+  // Red tip ball
+  const tb = new THREE.Mesh(new THREE.SphereGeometry(.095, 16, 12), redMat);
+  tb.position.set(3.01, -.02, 0);
+  group.add(tb);
+  // Chrome cap
+  const tc = new THREE.Mesh(new THREE.SphereGeometry(.042, 10, 8), chromeMat);
+  tc.position.set(3.11, -.02, 0);
+  group.add(tc);
+
+  // ══ TOP ANTENNA FRAME (rectangular ladder ⊓) ══
+  const postR2 = .027;
+  const postH2 = .74;
+  [-1, 1].forEach(s => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(postR2, postR2, postH2, 10), whiteMat);
+    p.position.set(-.16, .8, s * .2);
+    group.add(p);
+  });
+  // Three horizontal rungs
+  [1.17, .8, .43].forEach(y => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.021, .021, .4, 10), whiteMat);
+    b.rotation.x = Math.PI/2; b.position.set(-.16, y, 0);
+    group.add(b);
+  });
+  // Base block
+  const fbk = new THREE.Mesh(new THREE.BoxGeometry(.1, .065, .42), whiteMat);
+  fbk.position.set(-.16, .43, 0);
+  group.add(fbk);
+
+  // ══ SIDE DISH ANTENNA ══
+  const sdRod = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .48, 8), redMat);
+  sdRod.position.set(-.06, .3, .62); sdRod.rotation.x = Math.PI * .1;
+  group.add(sdRod);
+  const sdDisk = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .023, 26), whiteMat);
+  sdDisk.position.set(-.06, .5, .77);
+  group.add(sdDisk);
+  const sdDot = new THREE.Mesh(new THREE.CircleGeometry(.04, 14), darkRedMat);
+  sdDot.position.set(-.06, .514, .77); sdDot.rotation.x = -Math.PI/2;
+  group.add(sdDot);
+
+  // ══ GRIP ══
+  const gripGeo = new THREE.BoxGeometry(.16, .56, .148);
   const grip = new THREE.Mesh(gripGeo, darkMat);
-  grip.position.set(.05, -.52, 0);
-  grip.rotation.z = .15;
+  grip.position.set(.03, -.58, 0); grip.rotation.z = .13;
   grip.castShadow = true;
   group.add(grip);
+  // Grip lower curve
+  const gcG = new THREE.TorusGeometry(.165, .076, 10, 22, Math.PI * .56);
+  const gc = new THREE.Mesh(gcG, darkMat);
+  gc.rotation.z = Math.PI * .72; gc.position.set(.14, -.83, 0);
+  group.add(gc);
 
-  // ── Trigger guard ──
-  const guardGeo = new THREE.TorusGeometry(.14, .025, 8, 20, Math.PI);
-  const guard = new THREE.Mesh(guardGeo, chromeMat);
-  guard.rotation.z = Math.PI/2;
-  guard.position.set(.18, -.32, 0);
-  group.add(guard);
+  // ══ BOTTOM WHEEL ══
+  const wh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .072, 32), darkMat);
+  wh.position.set(.09, -.97, 0); wh.castShadow = true;
+  group.add(wh);
+  const wi = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .088, 24), darkRedMat);
+  wi.position.set(.09, -.97, 0);
+  group.add(wi);
 
-  // ── Trigger ──
-  const trigGeo = new THREE.BoxGeometry(.04, .12, .04);
-  const trig = new THREE.Mesh(trigGeo, darkMat);
-  trig.position.set(.2, -.28, 0);
-  trig.rotation.z = .3;
-  group.add(trig);
+  // Trigger
+  const tr = new THREE.Mesh(new THREE.BoxGeometry(.03, .14, .036), darkMat);
+  tr.position.set(.22, -.24, 0); tr.rotation.z = .22;
+  group.add(tr);
 
-  // ── Scope on top ──
-  const scopeBaseGeo = new THREE.BoxGeometry(.55, .08, .1);
-  const scopeBase = new THREE.Mesh(scopeBaseGeo, darkMat);
-  scopeBase.position.set(.05, .52, 0);
-  group.add(scopeBase);
+  // Center
+  const box3 = new THREE.Box3().setFromObject(group);
+  const ctr = new THREE.Vector3();
+  box3.getCenter(ctr);
+  group.children.forEach(c => c.position.sub(ctr));
 
-  const scopeGeo = new THREE.CylinderGeometry(.06, .06, .42, 14);
-  const scope = new THREE.Mesh(scopeGeo, darkMat);
-  scope.rotation.z = Math.PI/2;
-  scope.position.set(.05, .62, 0);
-  group.add(scope);
-
-  const scopeLensGeo = new THREE.CylinderGeometry(.065, .05, .04, 14);
-  [-1,1].forEach(dir => {
-    const lens = new THREE.Mesh(scopeLensGeo, glassMat);
-    lens.rotation.z = Math.PI/2;
-    lens.position.set(.05 + dir*.23, .62, 0);
-    group.add(lens);
-  });
-
-  // Center the group
-  const box = new THREE.Box3().setFromObject(group);
-  const center = new THREE.Vector3();
-  box.getCenter(center);
-  group.children.forEach(c => c.position.sub(center));
-
-  group.userData.glowMat = glowMat;
-  group.userData.glassMat = glassMat;
+  group.userData.glowGreenMat = glowGreenMat;
+  group.userData.glowCyanMat  = glowCyanMat;
   return group;
 }
 
@@ -299,13 +361,14 @@ export function initRayGunViewer(containerId) {
   const scene = new THREE.Scene();
   scene.background = null;
 
-  const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.1, 100);
-  camera.position.set(0, .5, 4.5);
+  const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 200);
+  camera.position.set(0, 1, 6);
 
   const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -317,32 +380,62 @@ export function initRayGunViewer(containerId) {
   controls.autoRotateSpeed = 1.8;
   controls.target.set(0, 0, 0);
 
-  const gun = buildRayGun();
-  gun.rotation.x = .2;
-  gun.rotation.y = -.3;
-  scene.add(gun);
-
-  const keyLight = new THREE.DirectionalLight(0xfff0d0, 1.6);
-  keyLight.position.set(3, 4, 3);
+  const keyLight = new THREE.DirectionalLight(0xfff0d0, 2.2);
+  keyLight.position.set(4, 5, 4);
   keyLight.castShadow = true;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x003366, .9);
-  rimLight.position.set(-3, 1, -2);
+  const rimLight = new THREE.DirectionalLight(0x8888ff, .8);
+  rimLight.position.set(-4, 2, -3);
   scene.add(rimLight);
 
-  const greenLight = new THREE.PointLight(0x00ff88, 1.2, 5);
-  greenLight.position.set(.2, .3, 1.5);
-  scene.add(greenLight);
+  const fillLight = new THREE.DirectionalLight(0xffffff, .6);
+  fillLight.position.set(0, -2, 4);
+  scene.add(fillLight);
 
-  scene.add(new THREE.AmbientLight(0xffffff, .35));
+  scene.add(new THREE.AmbientLight(0xffffff, .5));
 
-  const { glowMat } = gun.userData;
+  // Loading indicator
+  const loadDiv = document.createElement('div');
+  loadDiv.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:13px;font-family:sans-serif;pointer-events:none';
+  loadDiv.textContent = 'Cargando modelo…';
+  container.style.position = 'relative';
+  container.appendChild(loadDiv);
+
+  const loader = new GLTFLoader();
+  MeshoptDecoder.ready.then(() => loader.setMeshoptDecoder(MeshoptDecoder));
+  loader.load('assets/models/raygun-opt.glb', (gltf) => {
+    console.log('GLB loaded OK', gltf);
+    const model = gltf.scene;
+
+    // Fit model in view
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const scale = 3.2 / maxDim;
+    model.scale.setScalar(scale);
+
+    // Center at origin
+    box.setFromObject(model);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    model.position.sub(center);
+
+    model.rotation.y = Math.PI * .15;
+    model.castShadow = true;
+    model.receiveShadow = true;
+    scene.add(model);
+    loadDiv.remove();
+  }, undefined, (err) => {
+    console.error('GLB load error:', err);
+    loadDiv.textContent = 'Error cargando modelo';
+  });
+
   let t = 0;
   function animate() {
     requestAnimationFrame(animate);
-    t += .04;
-    glowMat.emissiveIntensity = 1.4 + Math.sin(t) * .6;
+    t += .035;
     controls.update();
     renderer.render(scene, camera);
   }
